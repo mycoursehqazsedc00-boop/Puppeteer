@@ -1,0 +1,112 @@
+# Puppeteer
+
+> [!NOTE]
+> **About this fork (1.1.3-lowgc + Arrow Fix).** This is a build based on the `1.1.3-lowgc` low-garbage fork of [OldManAlpha/Puppeteer](https://github.com), updated with a stability fix for directional arrow rendering and `nil` unit coordinates. Full details and measurements for the low-garbage optimizations are in [CHANGELOG-lowgc.md](CHANGELOG-lowgc.md).
+>
+> **Changes in this build:**
+> - **Directional arrow & `nil` coordinate fix:**
+>   - Prevents `libs\Util.lua` Lua errors (`attempt to perform arithmetic on local 'tz' (a nil value)`) when unit coordinates return `nil` or incomplete values.
+>   - Cleanly falls back to `SuperWoW` positioning and player facing so directional arrows render properly instead of displaying distorted textures.
+> - **Less garbage in combat (from `1.1.3-lowgc`):** about 2.5× less overall in a simulated 40-man fight (21.1 → 8.6 KB/s).
+>   - Group updates went from about 17.6 KB of garbage each to 0.2 KB.
+>   - Target changes went from about 4.8 KB to almost nothing.
+>   - Heal casts, HoTs, aura updates and HealComm messages from other healers now create almost no garbage.
+> - **New textures:** Puppeteer Flat and Puppeteer Flat Borderless. They give bars a uniform color instead of a darker lower half. Pick them under Health Bar Texture or Power Bar Texture.
+> - **Pets use their owner's class color:** with Class colors, a hunter's pet is colored like a hunter. Toggle it with "Pets Use Owner's Class Color" in the options.
+> - **Move frames with hidden titles:** when a frame's title is hidden, hold Shift+Ctrl+Alt and left-drag any of its unit frames to move it.
+> - **Shorter frame titles:** the "Party"/"Raid" title bars are 16 px tall instead of 20 px.
+> - **Upstream `dev` fixes from OldManAlpha:**
+>   - Heal predictions no longer get stuck when casts fail on base 1.12 (needs Nampower).
+>   - New "Vanilla Shaman Color" option for the pink 1.12 Shaman class color.
+> - **From [skrymsli/Puppeteer](https://github.com):**
+>   - Raid and healer mana in the Raid frame header, plus a button to report it (raid leaders and officers only). Here it updates at most twice a second, so it costs no extra CPU in combat.
+>   - `/pt testui [count]` shows a chosen number of fake raid members (1–40).
+>
+> **Installing:** if you download this repository as a zip, rename the extracted `Puppeteer-main` folder to `Puppeteer` before placing it in `Interface\AddOns`. The game won't load it under any other name.
+
+<img align="right" width="40%" src="https://imgur.com">
+Puppeteer, formerly HealersMate, is a unit frames addon for World of Warcraft Vanilla 1.12 that strives to be an alternative to modern WoW's VuhDo, Cell, or Healbot. Its features are tailored for healers, but can be a viable unit frames addon for any class and spec.
+
+### Features
+- See health, power, marks, incoming healing, mob aggro, PvP status, and relevant buffs & debuffs of your party, raid, pets, and targets
+- Bind mouse clicks, the mouse wheel, and keys to spells
+- See your bound spells, their cost, and available mana while hovering over frames
+- Assign roles to players
+- Choose from a variety of preset frame styles, with some customization, eventually to be fully customizable
+- See the distance between you and other players (**[SuperWoW or UnitXP SP3 Required](#client-mods-that-enhance-puppeteer)**, otherwise only can check 28 yds)
+- See when players/enemies are out of your line-of-sight (**[UnitXP SP3 Required](#client-mods-that-enhance-puppeteer)**)
+- See the remaining duration of buffs and HoTs on other players (**[SuperWoW Required](#client-mods-that-enhance-puppeteer)**)
+- Add players/enemies to a separate Focus group, even if they're not in your party or raid (**[SuperWoW Required](#client-mods-that-enhance-puppeteer)**)
+
+<p align="left">
+  <img src="https://github.com" alt="Party Example" width=15%>
+  <img src="https://imgur.com" alt="Raid Example" width=31%>
+</p>
+<br clear="all">
+
+### Simple, Yet Advanced Bindings
+<img align="right" width="36%" src="https://imgur.com">
+
+Puppeteer boasts the ability to bind mouse clicks, the mouse wheel, and keys to any combination of Shift/Ctrl/Alt modifiers. You can bind spells, macros, items, custom Lua scripts, and menus which contain multiple bindings. **Use the `/pt` command to open the configuration menu.**
+<p align="left">
+  <img src="https://imgur.com" width=30% align="top">
+  <img src="https://imgur.com" width=30% align="top">
+</p>
+<p align="left">
+  <img src="https://imgur.com" width=30% align="top">
+</p>
+<p align="left">
+  <img src="https://imgur.com" width=30% align="top">
+  <img src="https://imgur.com" width=25% align="top">
+</p>
+<br clear="all">
+
+### View Spells at a Glance
+
+When hovering over a player, a tooltip is displayed showing you your current power, what spells you have bound, and their power cost.
+
+<p align="left">
+  <img src="https://imgur.com" width=40% align="top">
+</p>
+
+### Client Mods That Enhance Puppeteer
+
+While not required, the mods listed below will massively improve your experience with Puppeteer, and likely the game in general. Note that some vanilla servers may not allow these mods and you should check with your server to see if they do. WoW 1.18.1 Clients do not seem to have a problem with any of these. Each mod's page below explains how to install it.
+
+| Mod | Enhancement |
+| - | - |
+| SuperWoW ([GitHub](https://github.com)) | - Shows more accurate incoming healing, and shows incoming healing from players that do not have HealComm<br>- Track the remaining duration of many buffs and HoTs on other players<br>- Allows casting on players without doing split-second target switching<br>- Lets you see accurate distance to friendly players/NPCs<br>- Lets you set units you're hovering over as your mouseover target |
+| UnitXP SP3 ([Codeberg](https://codeberg.org)) | Allows Puppeteer to show very accurate distance to both friendly players and enemies, and show if they're out of line-of-sight |
+| Nampower ([Gitea](https://gitea.com)) | Drastically decreases the amount of time in between casting consecutive spells  |
+
+### Roadmap of Major Planned Features
+
+Tentative, this could change at any time.
+- [X] ~~1.0.0~~
+  - ~~Overhaul bindings~~
+  - ~~Lay out groundwork for GUI development~~
+- [X] 1.1.0
+  - ~~Support non-English clients~~
+  - ~~Add Enemy frames (SuperWoW Required)~~
+- [ ] 1.2.0 and/or 1.3.0
+  - Cell-like unit frame customization
+  - Customizable buff/debuff tracking
+
+### FAQ & Known Issues
+
+<details>
+  <summary>Click To View</summary>
+
+| Question/Issue | Answer |
+| - | - |
+| **Focus/Enemy Frames Don't Work** | If you are using the PerfBoost mod, you must turn off the `Filter GUID Events` setting. |
+| **Casting on other players doesn't work** | You likely have another addon that is interfering with Puppeteer's ability to cast directly. Try disabling other addons until you find the culprit. CallOfElements is known to cause this issue. To fix it, use [this version of CallOfElements](https://github.com). |
+</details>
+
+### Credits
+
+- [OldManAlpha](https://github.com) - Original Puppeteer Author
+- [i2ichardt](https://github.com) - Original HealersMate Author
+- WoW 1.18.1 Clients community - Answers to addon development questions
+- [Shagu](https://github.com) - Utility functions, providing a wealth of research material, and general inspiration
+- @blondieart (Discord) - Created the art at the top of this page
